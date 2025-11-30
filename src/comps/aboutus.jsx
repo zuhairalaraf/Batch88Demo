@@ -22,7 +22,7 @@ const AboutUs = () => {
           {/* Text Section */}
           <div className="space-y-6">
             <h1 className="text-black text-5xl font-bold">
-              About Batch-88 Foundation
+              About Spreeha Batch-88 Foundation
             </h1>
             <p className="text-black text-lg leading-relaxed">
               Spreeha BUET 88 Foundation is a non-profit originally registered

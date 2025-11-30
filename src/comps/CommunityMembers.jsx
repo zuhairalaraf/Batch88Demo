@@ -1,6 +1,7 @@
 // src/comps/CommunityMembers.jsx
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../config";
 
 export default function CommunityMembers() {
   const [members, setMembers] = useState([]);
@@ -12,7 +13,7 @@ export default function CommunityMembers() {
     const fetchMembers = async () => {
       const token = localStorage.getItem("token");
       try {
-        const res = await fetch("http://localhost:5000/api/users", {
+        const res = await fetch(`${API_URL}/api/users`, {
           headers: { "x-auth-token": token },
         });
         const data = await res.json();

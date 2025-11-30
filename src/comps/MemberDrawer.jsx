@@ -1,5 +1,6 @@
 // src/comps/MemberDrawer.jsx
 import React, { useState, useEffect } from "react";
+import { API_URL } from "../config";
 
 const MemberDrawer = ({ onClose }) => {
   const [members, setMembers] = useState([]);
@@ -8,7 +9,7 @@ const MemberDrawer = ({ onClose }) => {
   const fetchMembers = async () => {
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch("http://localhost:5000/api/users", {
+      const res = await fetch(`${API_URL}/api/users`, {
         headers: { "x-auth-token": token },
       });
       const data = await res.json();

@@ -3,7 +3,6 @@ import {
   Navbar,
   ProjectsSection,
   Testimonials,
-  FeaturedOn,
   Resources,
 } from "../App";
 import homepageImage from "../assets/homepage.jpg";
@@ -25,27 +24,25 @@ export default function CommPage() {
         <CustomProjectsSection
           header="Community"
           para="We are proud to have completed a variety of impactful projects, many of which have supported nonprofit organizations. Whether it's building tools, organizing events, or empowering communities, our mission-driven work aims to create lasting, positive change."
-          btnName="Engage"
           imagePath={homepageImage}
           imageFirst={true}
-          onEngage={() => {}}
           onViewMembers={handleViewMembers}
         />
 
         <ProjectsSection
           header="Events"
-          para="Our community has a rich history of delivering successful projects — including collaborations with nonprofit organizations. We are passionate about using our skills to drive social good and help causes that matter."
-          btnName="View Projects"
-          imagePath={communityImage}
+          para="Join us for memorable gatherings and community activities. Check out our upcoming Annual Reunion Gala Night and other events that bring our batch together."
+          btnName="View Events"
+          imagePath={eventsImage}
+          linkTo="/events"
         />
-
-        <FeaturedOn />
 
         <ProjectsSection
           header="Projects"
           para="We have completed various projects in the past. Our projects are always successful and we are proud of them."
           btnName="View Projects"
-          imagePath={eventsImage}
+          imagePath={communityImage}
+          linkTo="/projects"
         />
 
         <Testimonials />
@@ -59,10 +56,8 @@ export default function CommPage() {
 export const CustomProjectsSection = ({
   header,
   para,
-  btnName,
   imagePath,
   imageFirst,
-  onEngage,
   onViewMembers,
 }) => {
   return (
@@ -81,13 +76,7 @@ export const CustomProjectsSection = ({
         <div className="lg:w-1/2 space-y-4">
           <h1 className="text-black text-5xl font-bold">{header}</h1>
           <p className="text-black text-lg">{para}</p>
-          <div className="flex space-x-4">
-            <button
-              onClick={onEngage}
-              className="bg-[#800000] text-white font-bold py-2 px-6 rounded-lg hover:bg-black transition"
-            >
-              {btnName}
-            </button>
+          <div className="pt-2">
             <button
               onClick={onViewMembers}
               className="bg-[#800000] text-white font-bold py-2 px-6 rounded-lg hover:bg-black transition"

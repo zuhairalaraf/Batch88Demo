@@ -3,7 +3,6 @@ import {
   MissionSection,
   ProjectsSection,
   Testimonials,
-  FeaturedOn,
   Resources,
 } from "../App.js";
 import homepageImage from "../assets/homepage.jpg";
@@ -26,12 +25,12 @@ export default function VisitorPage() {
           imagePath={homepageImage}
           imageFirst={true}
         />
-        <FeaturedOn />
         <ProjectsSection
           header="Events"
-          para="We have completed various projects in the past. Our projects are always successful and we are proud of them."
-          btnName="View Projects"
-          imagePath={communityImage}
+          para="Join us for memorable gatherings and community activities. Check out our upcoming events that bring our batch together and strengthen our bonds."
+          btnName="View Events"
+          imagePath={eventsImage}
+          linkTo="/events"
         />
         <Testimonials />
         <Resources />

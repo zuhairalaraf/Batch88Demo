@@ -31,7 +31,10 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ msg: 'User already exists' });
     }
 
-    // Create new user with pending status
+    // General members are auto-approved, others need payment confirmation
+    const userStatus = role === 'general' ? 'approved' : 'pending';
+
+    // Create new user
     user = new User({
       firstName,
       lastName,
@@ -45,7 +48,7 @@ router.post('/register', async (req, res) => {
       address,
       residentialHall,
       role,
-      status: 'pending'
+      status: userStatus
     });
 
     // Hash password
@@ -54,20 +57,21 @@ router.post('/register', async (req, res) => {
 
     await user.save();
 
-    // Send email to admin for account approval/payment confirmation
-    const transporter = nodemailer.createTransport({
-      service: 'gmail', // Adjust if using another email service
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
+    // Only send email to admin for registered/lifetime members who need payment
+    if (role !== 'general') {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail', // Adjust if using another email service
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS,
+        },
+      });
 
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: process.env.ADMIN_EMAIL,
-      subject: 'New Membership Registration - Approval Required',
-      text: `New user registration:
+      const mailOptions = {
+        from: process.env.EMAIL_USER,
+        to: process.env.ADMIN_EMAIL,
+        subject: 'New Membership Registration - Payment Confirmation Required',
+        text: `New user registration requiring payment confirmation:
 Name: ${firstName} ${lastName}
 Email: ${email}
 Phone: ${phone}
@@ -75,7 +79,7 @@ DOB: ${dob}
 Department: ${department || 'N/A'}
 Graduation Year: ${gradNotApplicable ? 'N/A' : graduationYear}
 Residential Hall: ${residentialHall || 'N/A'}
-Membership Type: ${role === 'general' ? 'General Member' : role === 'registered' ? 'Registered Member' : 'Lifetime Member'}
+Membership Type: ${role === 'registered' ? 'Registered Member' : 'Lifetime Member'}
 
 Address:
   Street: ${address?.street || 'N/A'}
@@ -85,20 +89,29 @@ Address:
   Postal Code: ${address?.postalCode || 'N/A'}
   Country: ${address?.country || 'N/A'}
 
-Please confirm payment via Zelle before activating this account.`
-    };
+Please confirm payment before activating this account.`
+      };
 
-    transporter.sendMail(mailOptions, (error, info) => {
-      if (error) {
-        console.error('Error sending mail', error);
-      } else {
-        console.log('Email sent: ' + info.response);
-      }
-    });
+      transporter.sendMail(mailOptions, (error, info) => {
+        if (error) {
+          console.error('Error sending mail', error);
+        } else {
+          console.log('Email sent: ' + info.response);
+        }
+      });
+    }
+
+    // Different response messages based on membership type
+    const responseMsg = role === 'general'
+      ? 'Registration successful! Your account is now active. You can log in immediately.'
+      : 'Registration successful. Please complete payment to activate your account.';
 
     res
       .status(200)
-      .json({ msg: 'Registration successful. Please complete payment to activate your account.' });
+      .json({
+        msg: responseMsg,
+        isGeneralMember: role === 'general'
+      });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server error');

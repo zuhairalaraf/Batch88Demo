@@ -1,6 +1,6 @@
 // src/App.js
 
-import React from "react";
+import React, { useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
 
 // assets
@@ -17,12 +17,15 @@ import homepage from "./assets/homepage.jpg";
 // pages/components
 import VisitorPage from "./comps/visitorpage";
 import ProjEventList from "./comps/projeventlist";
+import EventsPage from "./comps/eventspage";
 import AboutUs from "./comps/aboutus";
 import CommPage from "./comps/commpage";
 import LoginPage from "./comps/LoginPage";
 import CreateAccount from "./comps/CreateAccount";
 import PaymentConfirmation from "./comps/PaymentConfirmation";
+import DonationPage from "./comps/DonationPage";
 import CommunityMembers from "./comps/CommunityMembers";
+import AccountDropdown from "./comps/AccountDropdown";
 
 // shared “nice frame” for most images
 const frameClasses =
@@ -34,6 +37,7 @@ function App() {
       <Routes>
         <Route path="/" element={<VisitorPage />} />
         <Route path="/projects" element={<ProjEventList />} />
+        <Route path="/events" element={<EventsPage />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/community" element={<CommPage />} />
         <Route path="/community-members" element={<CommunityMembers />} />
@@ -43,18 +47,15 @@ function App() {
           path="/payment-confirmation"
           element={<PaymentConfirmation />}
         />
+        <Route path="/donate" element={<DonationPage />} />
       </Routes>
     </Router>
   );
 }
 
 export const Navbar = () => {
+  const [showDropdown, setShowDropdown] = useState(false);
   const isLoggedIn = !!localStorage.getItem("token");
-
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    window.location.href = "/";
-  };
 
   return (
     <nav className="bg-white py-4 shadow-sm">
@@ -62,10 +63,10 @@ export const Navbar = () => {
         <Link to="/" className="flex items-center space-x-2">
           <img src={batch22Logo} alt="Batch-22 Logo" className="h-10 w-auto" />
           <div className="text-black font-bold text-xl leading-tight">
-            BATCH-88 <br /> FOUNDATION
+            SPREEHA <br /> BATCH-88 FOUNDATION
           </div>
         </Link>
-        <div className="flex space-x-6 text-black font-medium">
+        <div className="flex space-x-6 text-black font-medium items-center">
           <Link to="/about" className="hover:text-gray-700">
             about us
           </Link>
@@ -73,9 +74,29 @@ export const Navbar = () => {
             contact us
           </span>
           {isLoggedIn ? (
-            <button onClick={handleLogout} className="hover:text-gray-700">
-              logout
-            </button>
+            <div
+              className="relative"
+              onMouseEnter={() => setShowDropdown(true)}
+              onMouseLeave={() => setShowDropdown(false)}
+            >
+              <button className="hover:text-gray-700 flex items-center space-x-1">
+                <span>account</span>
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+              {showDropdown && <AccountDropdown />}
+            </div>
           ) : (
             <Link to="/login" className="hover:text-gray-700">
               login
@@ -100,11 +121,13 @@ export const MissionSection = ({ imageClassName }) => (
           while promoting humanitarian efforts both locally and
           internationally.
         </p>
-        <Link to="/about">
-          <button className="bg-[#800000] text-white font-bold py-2 px-6 rounded-lg hover:bg-[#9b0000] transition">
-            About Us
-          </button>
-        </Link>
+        <div className="pt-2">
+          <Link to="/about">
+            <button className="bg-[#800000] text-white font-bold py-2 px-6 rounded-lg hover:bg-[#9b0000] transition">
+              About Us
+            </button>
+          </Link>
+        </div>
       </div>
       <div className="lg:w-1/2">
         <img
@@ -127,6 +150,7 @@ export const ProjectsSection = ({
   imagePath,
   imageFirst,
   imageClassName,
+  linkTo,
 }) => (
   <section className="bg-white py-16">
     <div className="container mx-auto flex flex-col lg:flex-row items-center gap-12">
@@ -145,11 +169,13 @@ export const ProjectsSection = ({
       <div className="lg:w-1/2 space-y-6">
         <h1 className="text-black text-5xl font-bold">{header}</h1>
         <p className="text-black text-lg">{para}</p>
-        <Link to="/projects">
-          <button className="bg-[#800000] text-white font-bold py-2 px-6 rounded-lg hover:bg-[#9b0000] transition">
-            {btnName}
-          </button>
-        </Link>
+        <div className="pt-2">
+          <Link to={linkTo || "/projects"}>
+            <button className="bg-[#800000] text-white font-bold py-2 px-6 rounded-lg hover:bg-[#9b0000] transition">
+              {btnName}
+            </button>
+          </Link>
+        </div>
       </div>
       {!imageFirst && (
         <div className="lg:w-1/2">
@@ -170,29 +196,29 @@ export const ProjectsSection = ({
 export const Testimonials = () => {
   const items = [
     {
+      name: "OPRAH WINFREY",
+      quote:
+        "When we share our blessings, we multiply hope in the lives of others.",
+    },
+    {
+      name: "MALALA YOUSAFZAI",
+      quote:
+        "One small act of kindness can start a wave of change.",
+    },
+    {
       name: "BILL GATES",
       quote:
-        "Working with Batch-88 has been an honor—they truly live their mission in every project.",
-    },
-    {
-      name: "SAMIUR RAHMAN",
-      quote:
-        "Their dedication to social welfare is unmatched. Proud to be part of this family.",
-    },
-    {
-      name: "ZUHAIR AL ARAF",
-      quote:
-        "Batch-88 turns compassion into action. Every event leaves a lasting impact.",
+        "Giving isn't just about money—it's about creating lasting change for those who need it most.",
     },
   ];
   return (
     <section className="bg-white py-16">
       <div className="container mx-auto text-center space-y-6">
         <h2 className="text-sm font-bold uppercase text-gray-600">
-          Testimonials
+          Inspiration
         </h2>
         <h1 className="text-black text-3xl font-bold">
-          What Our Founders Say
+          The Spirit of Giving
         </h1>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-8">
           {items.map((t, i) => (
@@ -201,7 +227,7 @@ export const Testimonials = () => {
               className="bg-[#800000] rounded-lg p-6 text-white shadow-lg"
             >
               <h3 className="font-bold mb-2">{t.name}</h3>
-              <p className="italic">“{t.quote}”</p>
+              <p className="italic">"{t.quote}"</p>
             </div>
           ))}
         </div>

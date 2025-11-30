@@ -1,6 +1,7 @@
 // src/comps/MemberEngageModal.jsx
 import React, { useState, useEffect } from "react";
 import ReactDOM from "react-dom";
+import { API_URL } from "../config";
 
 const MemberEngageModal = ({ onClose }) => {
   const [members, setMembers] = useState([]);
@@ -9,7 +10,7 @@ const MemberEngageModal = ({ onClose }) => {
   const fetchMembers = async () => {
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch("http://localhost:5000/api/users", {
+      const res = await fetch(`${API_URL}/api/users`, {
         headers: { "x-auth-token": token },
       });
       const data = await res.json();

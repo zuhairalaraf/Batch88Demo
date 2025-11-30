@@ -40,10 +40,22 @@ const UserSchema = new mongoose.Schema({
 
   role: {
     type: String,
-    enum: ['general', 'registered', 'lifetime'],
+    enum: ['general', 'registered', 'lifetime', 'admin'],
     default: 'general'
   },
-  status: { type: String, default: 'pending' }
+  status: { type: String, default: 'pending' },
+
+  // Payment tracking
+  paymentInfo: {
+    lastPaymentDate: Date,
+    nextPaymentDue: Date,
+    paymentHistory: [{
+      date: Date,
+      amount: Number,
+      method: String,
+      note: String
+    }]
+  }
 }, { timestamps: true });
 
 module.exports = mongoose.model('User', UserSchema);

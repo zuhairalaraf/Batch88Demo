@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import EmailVerifyModal from "./EmailVerifyModal";
+import { API_URL } from "../config";
 
 const departments = [
   { label: "Architecture (Arch)", value: "Arch" },
@@ -111,7 +112,7 @@ export default function CreateAccount() {
     };
 
     try {
-      const res = await fetch("http://localhost:5000/api/auth/register", {
+      const res = await fetch(`${API_URL}/api/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -121,7 +122,16 @@ export default function CreateAccount() {
         setError(data.msg || "Registration failed");
       } else {
         setMessage(data.msg);
-        setShowVerifyModal(true);
+        // General members can login immediately, others need to pay first
+        if (data.isGeneralMember) {
+          // Show success message and redirect to login after a short delay
+          setTimeout(() => {
+            navigate("/login");
+          }, 2000);
+        } else {
+          // Registered/Lifetime members need to complete payment
+          setShowVerifyModal(true);
+        }
       }
     } catch {
       setError("Server error, please try again");
@@ -495,10 +505,7 @@ export default function CreateAccount() {
       {showVerifyModal && (
         <EmailVerifyModal
           onConfirm={() => navigate("/payment-confirmation")}
-          onRetry={() => {
-            setShowVerifyModal(false);
-            setForm((f) => ({ ...f, email: "" }));
-          }}
+          onRetry={() => navigate("/")}
         />
       )}
     </div>
